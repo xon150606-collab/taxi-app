@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1417 Taksi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  @property --s1 { syntax:'<color>'; inherits:true; initial-value:#070a24; }
+  @property --s2 { syntax:'<color>'; inherits:true; initial-value:#30224f; }
+  @property --c1 { syntax:'<color>'; inherits:true; initial-value:#141735; }
+  @property --c2 { syntax:'<color>'; inherits:true; initial-value:#0a0b1c; }
+  @property --st { syntax:'<number>'; inherits:true; initial-value:1; }
+  @property --wo { syntax:'<number>'; inherits:true; initial-value:1; }
+  @property --bx { syntax:'<percentage>'; inherits:true; initial-value:12%; }
+  @property --by { syntax:'<percentage>'; inherits:true; initial-value:18%; }
+  @property --ax { syntax:'<percentage>'; inherits:true; initial-value:10%; }
+  @property --g1 { syntax:'<color>'; inherits:true; initial-value:#5BB4F5; }
+  @property --g2 { syntax:'<color>'; inherits:true; initial-value:#7a7cff; }
+  :root { --y:#FFC800; --a:#050506; --r:#F2394A; --s:#5BB4F5; --c:#F6F1E3;
+          --d:"Unbounded","Arial Black",system-ui,sans-serif; --b:"Bricolage Grotesque",system-ui,-apple-system,sans-serif; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--a); }
+  body { color:var(--c); font:500 15px/1.3 var(--b); padding-bottom:calc(26px + env(safe-area-inset-bottom,0px)); overflow-x:hidden; }
+  body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:50; opacity:.09; mix-blend-mode:overlay;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  button { font:inherit; border:0; cursor:pointer; color:#000; }
+
+  /* ===== Jonli sahna: kun vaqtiga qarab o'zgaradi ===== */
+  .scene { --s1:#070a24; --s2:#30224f; --c1:#141735; --c2:#0a0b1c; --st:1; --wo:1; --orb:#f6f1e3;
+           position:relative; max-width:430px; height:292px; margin:0 auto; overflow:hidden;
+           background:linear-gradient(180deg,var(--s1) 0,var(--s2) 78%); transition:--s1 1.4s,--s2 1.4s,--c1 1.4s,--c2 1.4s,--st 1.4s,--wo 1.4s;
+           animation:fade 1.2s both; cursor:pointer; }
+  .scene[data-t=dusk] { --s1:#27235e; --s2:#ff8a4c; --c1:#3a2748; --c2:#150f1e; --st:.4; --wo:.85; --orb:#ffd27a; }
+  .scene[data-t=day]  { --s1:#3f9de8; --s2:#d6efff; --c1:#8fb4cf; --c2:#5f7f98; --st:0; --wo:0; --orb:#fff3b0; }
+  @keyframes fade { from { opacity:0; } }
+  .orb { position:absolute; right:46px; top:44px; width:46px; height:46px; border-radius:50%; background:var(--orb); box-shadow:0 0 40px 10px color-mix(in srgb,var(--orb) 55%,transparent); }
+  .star { position:absolute; width:2px; height:2px; border-radius:50%; background:#fff; opacity:calc(var(--st)*.9); animation:tw 2.6s ease-in-out infinite alternate; }
+  @keyframes tw { to { transform:scale(.3); } }
+  .lay { position:absolute; left:0; width:200%; display:flex; animation:scroll linear infinite; }
+  .lay svg { width:50%; height:100%; display:block; }
+  .far  { bottom:54px; height:96px; color:var(--c1); animation-duration:90s; opacity:.9; }
+  .near { bottom:54px; height:70px; color:var(--c2); animation-duration:34s; }
+  @keyframes scroll { to { transform:translateX(-50%); } }
+  .w { fill:#ffd978; opacity:calc(var(--wo)*.9); animation:blink 5s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity:calc(var(--wo)*.2); } }
+  .ground { position:absolute; left:0; right:0; bottom:0; height:56px; background:linear-gradient(#26262c,#0b0b0e); border-top:2px solid #ffffff2a; }
+  .ground::after { content:""; position:absolute; left:0; right:0; top:26px; height:3px; opacity:.85;
+    background:repeating-linear-gradient(90deg,var(--y) 0 24px,transparent 24px 52px); animation:dash .55s linear infinite; }
+  @keyframes dash { to { background-position:-52px 0; } }
+  .taxi { position:absolute; left:calc(50% - 85px); bottom:12px; width:170px; overflow:visible; animation:arrive 2.2s cubic-bezier(.12,.75,.22,1) both, bob .5s 2.2s ease-in-out infinite alternate; }
+  @keyframes arrive { from { transform:translateX(-260px); } }
+  @keyframes bob { from { transform:translateY(0); } to { transform:translateY(-1.6px); } }
+  .wh { transform-box:fill-box; transform-origin:center; animation:roll .3s linear infinite; }
+  @keyframes roll { to { transform:rotate(360deg); } }
+  .beam { animation:lamp 3s ease-in-out infinite; opacity:.8; }
+  @keyframes lamp { 50% { opacity:.4; } }
+  .brand { position:absolute; left:18px; top:calc(18px + env(safe-area-inset-top,0px)); z-index:3; }
+  .num { display:block; font:900 50px/.9 var(--d); letter-spacing:-.03em;
+         background:linear-gradient(110deg,#E19A00,#FFC800,#FFF3B0,#FFC800,#E19A00) 0 0/220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+         animation:foil 4.5s linear infinite; filter:drop-shadow(0 3px 14px #00000066); }
+  @keyframes foil { to { background-position:-220% 0; } }
+  .nm { display:block; margin-top:8px; font:800 21px/1 var(--b); color:#fff; text-shadow:0 2px 10px #0008; }
+  .loc { position:absolute; left:18px; top:calc(112px + env(safe-area-inset-top,0px)); font-size:13px; color:#fffc; text-shadow:0 1px 8px #0009; z-index:3; }
+
+  /* ===== Asosiy tugma: oltin folga ===== */
+  .wrap { max-width:430px; margin:0 auto; padding:0 14px; position:relative; z-index:2; }
+  .cw { position:relative; margin-top:-48px; animation:rise .8s 1.4s both cubic-bezier(.2,.9,.2,1); }
+  .cw::before,.cw::after { content:""; position:absolute; border-radius:50%; filter:blur(24px); z-index:0; pointer-events:none; }
+  .cw::before { width:130px; height:130px; left:4%; top:-12px; background:#FFC800; opacity:.8; animation:orb1 7s ease-in-out infinite alternate; }
+  .cw::after { width:120px; height:120px; right:2%; bottom:-22px; background:#F2394A; opacity:.6; animation:orb2 8s ease-in-out infinite alternate; }
+  @keyframes orb1 { to { transform:translate(150px,26px) scale(1.2); } }
+  @keyframes orb2 { to { transform:translate(-160px,-16px) scale(.9); } }
+  .cta { position:relative; z-index:1; display:block; width:100%; padding:0; border-radius:30px; overflow:hidden; color:#fff;
+         background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.07) 45%,rgba(255,200,0,.16));
+         -webkit-backdrop-filter:blur(22px) saturate(190%); backdrop-filter:blur(22px) saturate(190%); border:1px solid rgba(255,255,255,.38);
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.14), inset 0 0 26px rgba(255,255,255,.09), 0 24px 46px -16px rgba(0,0,0,.75);
+         transition:transform .12s; }
+  .cta:active { transform:translateY(3px) scale(.99); }
+  .cta::before { content:""; position:absolute; left:-20%; top:-65%; width:140%; height:95%; border-radius:50%; pointer-events:none; transform:rotate(-8deg);
+         background:radial-gradient(closest-side,rgba(255,255,255,.4),transparent); }
+  .cta::after { content:""; position:absolute; top:0; bottom:0; left:-40%; width:28%; pointer-events:none; transform:skewX(-18deg);
+         background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent); animation:sheen 4.4s ease-in-out infinite; }
+  @keyframes sheen { 55%,100% { left:135%; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .cin { position:relative; z-index:1; display:flex; align-items:center; gap:12px; padding:22px 20px; text-align:left; }
+  .cl { font:900 28px/1.03 var(--d); letter-spacing:-.02em; display:block; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.35); }
+  .cs { display:block; margin-top:9px; font-size:13px; color:#ffffffcc; }
+  .pin { margin-left:auto; position:relative; flex:none; width:50px; height:50px; border-radius:50%; background:linear-gradient(145deg,#FFE27A,#FFC800); box-shadow:0 0 24px #ffc80088, inset 0 1px 0 #fff9; display:grid; place-items:center; font-size:23px; }
+  .pin::before,.pin::after { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid #FFC800; animation:ring 2.4s ease-out infinite; }
+  .pin::after { animation-delay:1.2s; }
+  @keyframes ring { from { transform:scale(1); opacity:.7; } to { transform:scale(2.1); opacity:0; } }
+  @keyframes rise { from { opacity:0; transform:translateY(26px); } }
+
+  /* ===== Boshqa kartalar ===== */
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 12px; margin-top:18px; position:relative; isolation:isolate; animation:rise .7s 1.9s both cubic-bezier(.2,.9,.2,1); }
+  .grid::before { content:""; position:absolute; inset:-24px -14px; z-index:-1; pointer-events:none; filter:blur(16px); opacity:.9;
+    background:radial-gradient(120px circle at var(--ax) 24%,#5BB4F5aa,#0000 70%),radial-gradient(130px circle at calc(100% - var(--ax)) 58%,#FFC80088,#0000 70%),radial-gradient(120px circle at var(--ax) 92%,#8a5bff88,#0000 70%);
+    animation:amb 12s ease-in-out infinite alternate; }
+  @keyframes amb { from { --ax:10%; } to { --ax:90%; } }
+  .t { --ca:#5BB4F5; --cb:#7a7cff; --tint:rgba(91,180,245,.32); --glow:rgba(91,180,245,.18); --glow2:rgba(91,180,245,.55); --e:#2f78b0; position:relative; text-align:left; padding:14px 14px 13px; min-height:98px; display:flex; flex-direction:column; justify-content:space-between;
+       background:radial-gradient(150px circle at var(--mx,85%) var(--my,-15%),#ffffff59,#0000 70%),radial-gradient(75px circle at var(--bx) var(--by),var(--g1),#0000 72%),radial-gradient(85px circle at calc(100% - var(--bx)) calc(100% - var(--by)),var(--g2),#0000 72%),linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 55%,var(--tint)); border:1px solid rgba(255,255,255,.3); color:#fff; -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%); box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 0 22px var(--glow), 0 16px 30px -14px var(--glow2); animation:drift 7s ease-in-out infinite alternate;
+       transition:transform .12s,box-shadow .12s; }
+  .t:active { transform:translateY(3px) scale(.985); }
+  .t b { font:800 16px/1.12 var(--b); display:block; }
+  .ic { font-size:27px; line-height:1; }
+  .t:not(.meter) .ic { display:inline-block; animation:ico 4s ease-in-out infinite; }
+  @keyframes ico { 50% { transform:translateY(-3px) scale(1.1); } }
+  @keyframes drift { from { --bx:12%; --by:18%; --g1:var(--ca); --g2:var(--cb); } to { --bx:86%; --by:78%; --g1:var(--cb); --g2:var(--ca); } }
+  .grid .t:nth-child(3) { animation-delay:-2s; } .grid .t:nth-child(4) { animation-delay:-3.5s; } .grid .t:nth-child(5) { animation-delay:-5s; }
+  .grid .t:nth-child(6) { animation-delay:-1.2s; } .grid .t:nth-child(7) { animation-delay:-4.2s; }
+  .grid .t:nth-child(3) .ic { animation-delay:-.8s; } .grid .t:nth-child(4) .ic { animation-delay:-1.6s; } .grid .t:nth-child(5) .ic { animation-delay:-2.4s; }
+  .grid .t:nth-child(6) .ic { animation-delay:-3.1s; } .grid .t:nth-child(7) .ic { animation-delay:-.4s; }
+  .go { animation:flash .22s; } @keyframes flash { 50% { filter:brightness(1.3); } }
+
+  .mw { grid-column:1/-1; position:relative; }
+  .mw::before,.mw::after { content:""; position:absolute; border-radius:50%; filter:blur(22px); z-index:0; pointer-events:none; }
+  .mw::before { width:110px; height:110px; left:8%; top:-10px; background:#F2394A; opacity:.9; animation:rb1 6s ease-in-out infinite alternate, hue 9s ease-in-out infinite; }
+  .mw::after { width:100px; height:100px; right:6%; bottom:-18px; background:#FF7A45; opacity:.75; animation:rb2 7s ease-in-out infinite alternate, hue 9s 2s ease-in-out infinite; }
+  @keyframes rb1 { to { transform:translate(170px,22px) scale(1.25); } }
+  @keyframes rb2 { to { transform:translate(-180px,-14px) scale(.85); } }
+  @keyframes hue { 50% { filter:blur(22px) hue-rotate(-32deg) saturate(1.3); } }
+  @keyframes lcdp { 50% { text-shadow:0 0 22px #ffc800dd; } }
+  @keyframes coin { 50% { transform:translateY(-3px) rotateY(180deg); } }
+  .meter { --e:transparent; position:relative; z-index:1; width:100%; flex-direction:row; align-items:center; gap:12px; border-radius:24px; min-height:92px; overflow:hidden; color:#fff;
+           background:radial-gradient(150px circle at var(--mx,85%) var(--my,-15%),#ffffff59,#0000 70%),linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 50%,rgba(242,57,74,.3));
+           -webkit-backdrop-filter:blur(20px) saturate(190%); backdrop-filter:blur(20px) saturate(190%); border:1px solid rgba(255,255,255,.38);
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 26px rgba(255,120,130,.14), 0 20px 40px -16px rgba(242,57,74,.6); }
+  .meter:active { box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 8px 20px -10px rgba(242,57,74,.7); }
+  .meter::before { content:""; position:absolute; left:-15%; top:-70%; width:130%; height:100%; border-radius:50%; pointer-events:none;
+           background:radial-gradient(closest-side,rgba(255,255,255,.38),transparent); }
+  .meter::after { content:""; position:absolute; top:0; bottom:0; left:-40%; width:26%; pointer-events:none; transform:skewX(-18deg);
+           background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent); animation:sheen 5.2s 1.2s ease-in-out infinite; }
+  .meter b { color:#fff; text-shadow:0 2px 12px rgba(0,0,0,.35); }
+  .meter .ic { display:inline-block; animation:coin 3.4s ease-in-out infinite; }
+  .tx { display:flex; flex-direction:column; gap:5px; } .tx small { font-size:12.5px; color:#000b; } .meter .tx small { color:#ffffffcc; }
+  .lcd { margin-left:auto; padding:9px 11px; border-radius:11px; background:#16070a; color:var(--y); text-shadow:0 0 12px #ffc80099;
+         font:800 17px/1 var(--d); box-shadow:inset 0 2px 7px #000,0 1px 0 #ffffff40; white-space:nowrap; display:flex; align-items:baseline; animation:lcdp 2.6s ease-in-out infinite; }
+  .dg { display:inline-block; width:1ch; height:1em; overflow:hidden; text-align:center; }
+  .st { display:block; transition:transform 1.6s cubic-bezier(.2,.85,.2,1); }
+  .st i { display:block; height:1em; line-height:1em; font-style:normal; }
+  .un { font:800 11px var(--b); margin-left:5px; color:#ffc800aa; }
+
+  .tk { border-radius:20px; }
+  .tk::before,.tk::after { content:""; position:absolute; top:50%; width:16px; height:16px; margin-top:-8px; border-radius:50%; background:var(--a); }
+  .tk::before { left:-8px; } .tk::after { right:-8px; }
+  .bk { --ca:#FFC80073; --cb:#8a5bff73; --tint:rgba(0,0,0,.62); --glow:rgba(255,200,0,.1); --glow2:rgba(0,0,0,.85); border-color:rgba(255,255,255,.22); } .bk b { color:#fff; }
+  .p1 { border-radius:28px 8px 28px 8px; } .p2 { border-radius:8px 28px 8px 28px; }
+  .bk .ic { filter:drop-shadow(0 0 10px #ffc80066); }
+  .pill { --cb:#34e0c8; --e:#2f78b0; min-height:54px; flex-direction:row; align-items:center; justify-content:center; gap:9px; border-radius:99px; padding:10px 14px; }
+  .pill .ic { font-size:20px; } .pill b { font-size:15px; }
+
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="scene" id="scene" data-t="night" title="Kun vaqtini o’zgartirish">
+  <div id="stars"></div><div class="orb"></div>
+  <div class="lay far"  id="far"></div>
+  <div class="lay near" id="near"></div>
+  <div class="ground"></div>
+  <svg class="taxi" viewBox="0 0 160 52" aria-hidden="true">
+    <defs>
+      <pattern id="k" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="4"/><rect x="4" y="4" width="4" height="4"/></pattern>
+      <linearGradient id="bm" x1="0" x2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".65"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient>
+      <linearGradient id="bs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE066"/><stop offset=".55" stop-color="#FFC800"/><stop offset="1" stop-color="#D99A00"/></linearGradient>
+    </defs>
+    <polygon class="beam" points="152,33 330,6 330,64 152,37" fill="url(#bm)"/>
+    <rect x="66" y="2.5" width="20" height="7" rx="2" fill="#F6F1E3"/><rect x="68" y="4.2" width="16" height="3.6" fill="url(#k)"/>
+    <path d="M4 41L5 32Q8 28 16 27L34 23Q46 13 62 10L84 9Q96 11 104 23L112 26L146 30Q156 32 157 38V42L150 44H10Z" fill="url(#bs)"/>
+    <path d="M34 23Q46 13 62 10L84 9Q96 11 104 23" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9"/>
+    <rect x="14" y="31" width="132" height="4" fill="#fff"/><rect x="14" y="31" width="132" height="4" fill="url(#k)"/>
+    <circle cx="36" cy="40" r="12.5" fill="#07070a"/><circle cx="122" cy="40" r="12.5" fill="#07070a"/>
+    <path d="M42 23Q51 15 64 13L81 12.5Q91 14 98 23Z" fill="#10202c"/><path d="M70 13V23" stroke="#E5A800" stroke-width="2"/>
+    <path d="M97 23.5l7.5-1.2 1 2.6-7.5.6z" fill="#B88A00"/><path d="M106 32l9 1.6v2.4l-9-1.6z" fill="#14202b"/>
+    <path d="M4.5 33L10 32V35L4.5 36Z" fill="#ff2b3a"/><path d="M140 31.5L153 33V35.5L141 34Z" fill="#fff6c8"/>
+    <g class="wh"><circle cx="36" cy="40" r="10" fill="#0C0C0E" stroke="#5b5b64" stroke-width="1.6"/><path d="M36 32.5V47.5M28.5 40H43.5M30.7 34.7L41.3 45.3M41.3 34.7L30.7 45.3" stroke="#c4c4cc" stroke-width="1.5"/><circle cx="36" cy="40" r="2.4" fill="#FFC800"/></g>
+    <g class="wh"><circle cx="122" cy="40" r="10" fill="#0C0C0E" stroke="#5b5b64" stroke-width="1.6"/><path d="M122 32.5V47.5M114.5 40H129.5M116.7 34.7L127.3 45.3M127.3 34.7L116.7 45.3" stroke="#c4c4cc" stroke-width="1.5"/><circle cx="122" cy="40" r="2.4" fill="#FFC800"/></g>
+  </svg>
+  <div class="brand"><b class="num">1417</b><span class="nm">Taksi</span></div>
+  <span class="loc">To’rtko’l bo’ylab kechayu kunduz</span>
+</div>
+
+<div class="wrap">
+  <div class="cw"><button class="cta" data-a="taxi" aria-label="Taksi chaqirish">
+    <span class="cin">
+      <span><span class="cl">Taksi<br>chaqirish</span><span class="cs">Mashina manzilingizga<br>yo’lga chiqadi</span></span>
+      <span class="pin">📍</span>
+    </span>
+  </button></div>
+
+  <div class="grid">
+    <div class="mw"><button class="t meter" data-a="cashback">
+      <span class="ic">💰</span>
+      <span class="tx"><b>Keshbek to’plash</b><small>Har safardan 5% qaytadi</small></span>
+      <span class="lcd" id="lcd" aria-label="Keshbek balansi"></span>
+    </button></div>
+    <button class="t tk" data-a="orders"><span class="ic">🕘</span><b>Buyurtmalarim</b></button>
+    <button class="t tk" data-a="favs"><span class="ic">⭐</span><b>Sevimli manzillar</b></button>
+    <button class="t bk p1" data-a="pay"><span class="ic">💳</span><b>To’lov usullari</b></button>
+    <button class="t bk p2" data-a="promo"><span class="ic">🎁</span><b>Aksiya va chegirmalar</b></button>
+    <button class="t pill" data-a="help"><span class="ic">🎧</span><b>Yordam</b></button>
+    <button class="t pill" data-a="about"><span class="ic">ℹ️</span><b>Biz haqimizda</b></button>
+  </div>
+</div>
+
+<script>
+  var tg = window.Telegram && window.Telegram.WebApp;
+  try { tg.ready(); tg.expand(); tg.setHeaderColor('#050506'); tg.setBackgroundColor('#050506'); } catch (e) {}
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Shahar siluetlari (ikki qatlam, uzluksiz aylanadi)
+  function city(h, seed, win) {
+    var r = seed, x = 0, s = '';
+    function rnd() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
+    while (x < 430) {
+      var w = Math.min(22 + rnd() * 38, 430 - x), bh = h * (.35 + rnd() * .65), top = 120 - bh;
+      s += '<rect x="' + x + '" y="' + top + '" width="' + (w + 1) + '" height="' + bh + '" fill="currentColor"/>';
+      if (win) for (var wy = top + 8; wy < 110; wy += 11) for (var wx = x + 5; wx < x + w - 6; wx += 9)
+        if (rnd() < .4) s += '<rect class="w" style="animation-delay:' + (rnd() * 5).toFixed(1) + 's" x="' + wx + '" y="' + wy + '" width="3" height="4"/>';
+      x += w;
+    }
+    var svg = '<svg viewBox="0 0 430 120" preserveAspectRatio="none">' + s + '</svg>';
+    return svg + svg;
+  }
+  document.getElementById('far').innerHTML = city(96, 7, true);
+  document.getElementById('near').innerHTML = city(62, 31, false);
+
+  var stars = '';
+  for (var i = 0; i < 34; i++) stars += '<i class="star" style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 55).toFixed(1) + '%;animation-delay:' + (Math.random() * 3).toFixed(1) + 's"></i>';
+  document.getElementById('stars').innerHTML = stars;
+
+  // Kun vaqti: haqiqiy soatga qarab, sahnaga bosilsa almashadi
+  var scene = document.getElementById('scene'), modes = ['day', 'dusk', 'night'], h = new Date().getHours();
+  scene.dataset.t = (h >= 7 && h < 17) ? 'day' : ((h >= 17 && h < 20) || (h >= 5 && h < 7)) ? 'dusk' : 'night';
+  scene.addEventListener('click', function () {
+    scene.dataset.t = modes[(modes.indexOf(scene.dataset.t) + 1) % 3];
+    try { tg.HapticFeedback.selectionChanged(); } catch (x) {}
+  });
+
+  // Taksometr: keshbek balansi (?bal=12500)
+  var bal = Number(new URLSearchParams(location.search).get('bal')) || 0, lcd = document.getElementById('lcd');
+  bal.toLocaleString('ru-RU').replace(/\s/g, ' ').split('').forEach(function (ch, i) {
+    var el = document.createElement('span');
+    if (/\d/.test(ch)) {
+      el.className = 'dg';
+      var st = document.createElement('span'); st.className = 'st';
+      for (var k = 0; k < 10; k++) { var n = document.createElement('i'); n.textContent = k; st.appendChild(n); }
+      el.appendChild(st);
+      var go = function () { st.style.transform = 'translateY(-' + ch + 'em)'; };
+      reduce ? go() : setTimeout(go, 2500 + i * 110);
+    } else { el.innerHTML = '&thinsp;'; }
+    lcd.appendChild(el);
+  });
+  var un = document.createElement('span'); un.className = 'un'; un.textContent = 'so’m'; lcd.appendChild(un);
+
+  // Kartalar: barmoq izidan yorug'lik; bosilganda javob
+  document.querySelectorAll('button[data-a]').forEach(function (b) {
+    function glow(e) { var r = b.getBoundingClientRect(); b.style.setProperty('--mx', (e.clientX - r.left) + 'px'); b.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+    b.addEventListener('pointerdown', glow); b.addEventListener('pointermove', glow);
+    b.addEventListener('click', function () {
+      b.classList.add('go');
+      try { tg.HapticFeedback.impactOccurred('medium'); } catch (x) {}
+      setTimeout(function () {
+        if (tg && tg.sendData) tg.sendData(JSON.stringify({ action: b.dataset.a }));
+        else alert('Bu sahifa faqat Telegram ichida ishlaydi.');
+      }, 230);
+    });
+  });
+</script>
+</body>
+</html>
